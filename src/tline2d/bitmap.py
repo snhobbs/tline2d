@@ -62,7 +62,7 @@ def _pixels(section: Section, px_mm: float) -> tuple[np.ndarray, list[Material]]
         order.append(net)
         drawn, wanted = _pieces(codes == len(order) - 1), len(shapely.get_parts(region.intersection(view)))
         if drawn != wanted:
-            raise ValueError(f"net {net!r} has {wanted} pieces but {drawn} in pixels of {px_mm:g} mm: they are too large")
+            raise ValueError(f"net {net!r} has {wanted} pieces but {drawn} in pixels of {px_mm:g} mm, which are too large")
     covered = shapely.union_all(list(metal.values()))
     for s in section.shapes:
         if s.conductor:

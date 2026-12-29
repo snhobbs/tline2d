@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import warnings
 from pathlib import Path
 
 from .atlc import compare_atlc
@@ -65,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         if name == "solve":
             p.add_argument("--plot", type=Path, help="picture of the potential")
     a = ap.parse_args(argv)
+    warnings.showwarning = lambda message, *_: print(f"tline2d: {message}", file=sys.stderr)
     try:
         section = _load(a)
         if a.margin is not None:

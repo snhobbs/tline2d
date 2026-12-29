@@ -105,6 +105,10 @@ def compare_atlc(section: Section, px_mm: float | Sequence[float], *, margin: fl
     with tempfile.TemporaryDirectory(prefix="tline2d-") as folder:
         for px in sizes:
             bmp = Path(folder) / "section.bmp"
-            r = run_atlc(bmp, save_bmp(boxed, bmp, px), cutoff=cutoff)
+            try:
+                definitions = save_bmp(boxed, bmp, px)
+            except ValueError as e:
+                raise ValueError(f"{e}. atlc is run at {', '.join(f'{s:g}' for s in sizes)} mm: give smaller pixels") from e
+            r = run_atlc(bmp, definitions, cutoff=cutoff)
             runs.append(AtlcRun(r.values, r.output, r.command, px))
     return AtlcComparison(ours.z_diff if len(ours.nets) == 2 else ours.z0, ours.error, tuple(runs))

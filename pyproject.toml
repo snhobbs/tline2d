@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "tline2d"
 version = "0.1.0"
 description = "Impedance of a transmission line from its cross-section, drawn in Python, SVG or an atlc bitmap"
 readme = "README.md"
+license = "GPL-2.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "scipy>=1.10", "shapely>=2.0", "svgelements>=1.9", "pillow>=10"]
 

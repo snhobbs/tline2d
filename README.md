@@ -19,7 +19,7 @@ print(compare_atlc(load_svg("line.svg"), px_mm=0.005))
     tline2d compare line.svg --px 0.005
     tline2d convert line.svg line.bmp --px 0.005
 
-Install with `pip install -e .[plot,test]`; test with `pytest`.
+Install with `pip install -e .[plot,test]`; test with `pytest`. [USAGE.md](USAGE.md) is the short guide to the code and its use.
 
 ## Drawings
 
@@ -62,3 +62,11 @@ where they are heading. It always puts the drawing in a grounded box: with metal
 $ATLC names the program if it is not on the PATH. The tests hold what atlc 4.6.1 answered, so they do not need it.
 
 Quasi-static: right while the section is small against the wavelength. No losses, no dispersion.
+
+## Credit and licence
+
+This follows [atlc](https://atlc.sourceforge.net), the Arbitrary Transmission Line Calculator by Dr. David Kirkby (G8WRB): the idea of a
+drawing whose colours are materials, its colour table, its bitmap format, and its answers as the reference in the tests. The solver
+here is written separately, and atlc is run as a program of its own. ATLC2 is a separate Windows program that draws the same way.
+
+Like atlc, tline2d is free software under the GNU General Public License, version 2 or (at your option) any later version: see [LICENSE](LICENSE).

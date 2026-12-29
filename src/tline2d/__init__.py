@@ -5,7 +5,9 @@
     line.solve().z0
 
 Drawings come from Python (`rect`, `circle`, `polygon`, `path`), SVG (`load_svg`) or atlc's bitmaps (`load_bmp`), and go
-to both. `compare_atlc` runs the real atlc on the same drawing."""
+to both. `compare_atlc` runs the real atlc on the same drawing.
+
+SPDX-License-Identifier: GPL-2.0-or-later. The colour table is that of atlc, (C) 2002 Dr. David Kirkby; see README.md."""
 
 from .atlc import AtlcComparison, AtlcRun, compare_atlc, find_atlc, run_atlc
 from .bitmap import load_bmp, save_bmp

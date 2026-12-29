@@ -1,4 +1,6 @@
-"""What fill colours mean, in SVG files and bitmaps alike: atlc's own table (atlc 4.6.1), which ATLC2 drawings use too."""
+"""What fill colours mean, in SVG files and bitmaps alike.
+
+The colours and permittivities are those of atlc 4.6.1 (src/Erdata.h), Copyright (C) 2002 Dr. David Kirkby, GPL-2.0-or-later."""
 
 from __future__ import annotations
 
