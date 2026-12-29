@@ -1,0 +1,38 @@
+{
+ "coax with two insulators": {
+  "z0": 38.911852133776286,
+  "eps_eff": 3.3598908952178057,
+  "unknowns": 20872,
+  "fine_mm": 0.05
+ },
+ "two wires in the open": {
+  "z0": 158.00836035894136,
+  "eps_eff": 1.0,
+  "unknowns": 10099,
+  "fine_mm": 0.05
+ },
+ "microstrip": {
+  "z0": 48.55573705765698,
+  "eps_eff": 3.321048575226058,
+  "unknowns": 4647,
+  "fine_mm": 0.005
+ },
+ "wire in a box, half in an insulator": {
+  "z0": 36.80781634739297,
+  "eps_eff": 3.5000000030622704,
+  "unknowns": 6848,
+  "fine_mm": 0.025
+ },
+ "blade under solder mask": {
+  "z0": 42.91621259506119,
+  "eps_eff": 10.448396582858935,
+  "unknowns": 68926,
+  "fine_mm": 0.005
+ },
+ "stripline": {
+  "z0": 59.904391736879234,
+  "eps_eff": 1.0,
+  "unknowns": 5510,
+  "fine_mm": 0.01
+ }
+}
