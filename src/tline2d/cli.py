@@ -1,0 +1,98 @@
+"""tline2d: impedance of a cross-section drawn in SVG or as an atlc bitmap.
+
+tline2d solve line.svg                               impedance, permittivity, capacitance, inductance
+tline2d solve line.bmp --material d2ff00=4.2         a colour atlc does not know
+tline2d compare line.svg --margin 5 --px 0.02        the same in a grounded box, by tline2d and by atlc
+tline2d convert line.svg line.bmp --margin 5 --px 0.02
+tline2d convert line.bmp line.svg --px 0.02"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .atlc import compare_atlc
+from .bitmap import load_bmp, save_bmp
+from .section import Section
+from .svg import _material, load_svg, save_svg
+
+
+def _load(a: argparse.Namespace) -> Section:
+    materials = {c: _material(m) for c, m in (d.split("=", 1) for d in a.material)}
+    if a.file.suffix.lower() == ".svg":
+        return load_svg(a.file, materials, mm_per_unit=a.mm_per_unit)
+    return load_bmp(a.file, a.px or 1.0, materials)
+
+
+def _plot(section: Section, file: Path, options: dict) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import shapely
+
+    r = section.solve(**options)
+    x0, y0, x1, y1 = section.extent
+    pad = 0.1 * max(x1 - x0, y1 - y0) if section.boundary == "open" else 0.0
+    fig, axes = plt.subplots(1, len(r.nets), figsize=(7 * len(r.nets), 6), squeeze=False, layout="constrained")
+    for ax, net, v in zip(axes[0], r.nets, r.potential):
+        ax.contourf(r.x, r.y, v.T, levels=20, cmap="Blues", vmin=0, vmax=1)
+        ax.contour(r.x, r.y, v.T, levels=[k / 10 for k in range(1, 10)], colors="#666666", linewidths=0.6)
+        for region in section.conductors.values():
+            for part in shapely.get_parts(region):
+                ax.fill(*part.exterior.xy, color="#b87333")
+        ax.set(xlim=(x0 - pad, x1 + pad), ylim=(y0 - pad, y1 + pad), aspect="equal", xlabel="mm", ylabel="mm", title=f"{net} at 1 V")
+    fig.savefig(file, dpi=130)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="tline2d", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="command", required=True)
+    for name in ("solve", "compare", "convert"):
+        p = sub.add_parser(name)
+        p.add_argument("file", type=Path)
+        if name == "convert":
+            p.add_argument("to", type=Path)
+        p.add_argument("--material", action="append", default=[], metavar="COLOUR=X", help="a permittivity or a net for a fill colour")
+        p.add_argument("--px", type=float, help="pixel size of a bitmap, mm")
+        p.add_argument("--mm-per-unit", type=float, help="for an SVG without physical units")
+        p.add_argument("--margin", type=float, help="put it in a grounded box this far outside the drawing, mm")
+        if name != "convert":
+            p.add_argument("--fine", type=float, help="cell at the conductors, mm")
+            p.add_argument("--json", action="store_true")
+        if name == "solve":
+            p.add_argument("--plot", type=Path, help="picture of the potential")
+    a = ap.parse_args(argv)
+    try:
+        section = _load(a)
+        if a.margin is not None:
+            section = section.boxed(a.margin)
+        if a.command == "convert":
+            if a.to.suffix.lower() == ".svg":
+                save_svg(section, a.to)
+            elif a.px is None:
+                raise ValueError("a bitmap needs --px")
+            else:
+                print(" ".join(f"-d {d}" for d in save_bmp(section, a.to, a.px)))
+            return 0
+        options = {"fine": a.fine} if a.fine else {}
+        if a.command == "compare":
+            if a.px is None:
+                raise ValueError("compare needs --px, the smallest pixel for atlc")
+            c = compare_atlc(section, a.px, solve_options=options)
+            print(json.dumps(c.as_dict(), indent=1) if a.json else c)
+            return 0
+        out = section.solve(**options).as_dict()
+        print(json.dumps(out, indent=1) if a.json else "\n".join(f"{k:12} {v:.5g}" if isinstance(v, float) else f"{k:12} {v}" for k, v in out.items()))
+        if a.plot:
+            _plot(section, a.plot, options)
+    except (ValueError, FileNotFoundError, RuntimeError) as e:
+        print(f"tline2d: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

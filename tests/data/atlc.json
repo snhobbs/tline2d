@@ -1,0 +1,128 @@
+{
+ "microstrip": [
+  {
+   "values": {
+    "Er": 3.28,
+    "Zo": 51.183,
+    "C": 118.0,
+    "L": 309.1,
+    "v": 165600000.0,
+    "v_f": 0.552
+   },
+   "output": "section.bmp 2 Er=  3.28 Zo=  51.183 Ohms C=  118.0 pF/m L=  309.1 nH/m v= 1.656e+08 m/s v_f= 0.552 VERSION= 4.6.1",
+   "command": "atlc -s -S section.bmp",
+   "px_mm": 0.0175
+  },
+  {
+   "values": {
+    "Er": 3.3,
+    "Zo": 49.637,
+    "C": 122.0,
+    "L": 300.6,
+    "v": 165100000.0,
+    "v_f": 0.551
+   },
+   "output": "section.bmp 2 Er=  3.30 Zo=  49.637 Ohms C=  122.0 pF/m L=  300.6 nH/m v= 1.651e+08 m/s v_f= 0.551 VERSION= 4.6.1",
+   "command": "atlc -s -S section.bmp",
+   "px_mm": 0.00875
+  },
+  {
+   "values": {
+    "Er": 3.31,
+    "Zo": 48.991,
+    "C": 123.8,
+    "L": 297.2,
+    "v": 164800000.0,
+    "v_f": 0.55
+   },
+   "output": "section.bmp 2 Er=  3.31 Zo=  48.991 Ohms C=  123.8 pF/m L=  297.2 nH/m v= 1.648e+08 m/s v_f= 0.550 VERSION= 4.6.1",
+   "command": "atlc -s -S section.bmp",
+   "px_mm": 0.004375
+  }
+ ],
+ "coupled microstrip": [
+  {
+   "values": {
+    "Er_odd": 2.506,
+    "Er_even": 2.962,
+    "Zodd": 48.75,
+    "Zeven": 73.602,
+    "Zo": 59.901,
+    "Zdiff": 97.5,
+    "Zcomm": 36.801
+   },
+   "output": "section.bmp 3 Er_odd=   2.506 Er_even=   2.962 Zodd=  48.750 Zeven=  73.602 Zo=  59.901 Zdiff=  97.500 Zcomm=  36.801 Ohms VERSION=4.6.1",
+   "command": "atlc -s -S -d 4fa3e0=4.4 section.bmp",
+   "px_mm": 0.07
+  },
+  {
+   "values": {
+    "Er_odd": 2.5,
+    "Er_even": 2.978,
+    "Zodd": 45.505,
+    "Zeven": 71.379,
+    "Zo": 56.993,
+    "Zdiff": 91.011,
+    "Zcomm": 35.69
+   },
+   "output": "section.bmp 3 Er_odd=   2.500 Er_even=   2.978 Zodd=  45.505 Zeven=  71.379 Zo=  56.993 Zdiff=  91.011 Zcomm=  35.690 Ohms VERSION=4.6.1",
+   "command": "atlc -s -S -d 4fa3e0=4.4 section.bmp",
+   "px_mm": 0.035
+  },
+  {
+   "values": {
+    "Er_odd": 2.506,
+    "Er_even": 2.99,
+    "Zodd": 44.179,
+    "Zeven": 70.468,
+    "Zo": 55.796,
+    "Zdiff": 88.359,
+    "Zcomm": 35.234
+   },
+   "output": "section.bmp 3 Er_odd=   2.506 Er_even=   2.990 Zodd=  44.179 Zeven=  70.468 Zo=  55.796 Zdiff=  88.359 Zcomm=  35.234 Ohms VERSION=4.6.1",
+   "command": "atlc -s -S -d 4fa3e0=4.4 section.bmp",
+   "px_mm": 0.0175
+  }
+ ],
+ "wire in a box, half in an insulator": [
+  {
+   "values": {
+    "Er": 3.5,
+    "Zo": 37.023,
+    "C": 168.6,
+    "L": 231.0,
+    "v": 160200000.0,
+    "v_f": 0.535
+   },
+   "output": "section.bmp 2 Er=  3.50 Zo=  37.023 Ohms C=  168.6 pF/m L=  231.0 nH/m v= 1.602e+08 m/s v_f= 0.535 VERSION= 4.6.1",
+   "command": "atlc -s -S -d 4fa3e0=6.0 section.bmp",
+   "px_mm": 0.08
+  },
+  {
+   "values": {
+    "Er": 3.5,
+    "Zo": 36.791,
+    "C": 169.6,
+    "L": 229.6,
+    "v": 160200000.0,
+    "v_f": 0.535
+   },
+   "output": "section.bmp 2 Er=  3.50 Zo=  36.791 Ohms C=  169.6 pF/m L=  229.6 nH/m v= 1.602e+08 m/s v_f= 0.535 VERSION= 4.6.1",
+   "command": "atlc -s -S -d 4fa3e0=6.0 section.bmp",
+   "px_mm": 0.04
+  },
+  {
+   "values": {
+    "Er": 3.5,
+    "Zo": 36.838,
+    "C": 169.4,
+    "L": 229.9,
+    "v": 160200000.0,
+    "v_f": 0.535
+   },
+   "output": "section.bmp 2 Er=  3.50 Zo=  36.838 Ohms C=  169.4 pF/m L=  229.9 nH/m v= 1.602e+08 m/s v_f= 0.535 VERSION= 4.6.1",
+   "command": "atlc -s -S -d 4fa3e0=6.0 section.bmp",
+   "px_mm": 0.02
+  }
+ ]
+}
