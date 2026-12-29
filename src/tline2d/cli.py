@@ -4,7 +4,8 @@ tline2d solve line.svg                               impedance, permittivity, ca
 tline2d solve line.bmp --material d2ff00=4.2         a colour atlc does not know
 tline2d compare line.svg --margin 5 --px 0.02        the same in a grounded box, by tline2d and by atlc
 tline2d convert line.svg line.bmp --margin 5 --px 0.02
-tline2d convert line.bmp line.svg --px 0.02"""
+tline2d convert line.bmp line.svg --px 0.02
+tline2d resize line.bmp larger.bmp 4                 every pixel becomes 4 x 4"""
 
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ import warnings
 from pathlib import Path
 
 from .atlc import compare_atlc
-from .bitmap import load_bmp, save_bmp
+from .bitmap import load_bmp, resize_bmp, save_bmp
 from .section import Section
 from .svg import _material, load_svg, save_svg
 
@@ -65,9 +66,17 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--json", action="store_true")
         if name == "solve":
             p.add_argument("--plot", type=Path, help="picture of the potential")
+    p = sub.add_parser("resize", help="a bitmap with more pixels")
+    p.add_argument("file", type=Path)
+    p.add_argument("to", type=Path)
+    p.add_argument("factor", type=int, help="pixels along each side of an old one")
     a = ap.parse_args(argv)
     warnings.showwarning = lambda message, *_: print(f"tline2d: {message}", file=sys.stderr)
     try:
+        if a.command == "resize":
+            width, height = resize_bmp(a.file, a.to, a.factor)
+            print(f"{a.to}: {width} x {height} pixels")
+            return 0
         section = _load(a)
         if a.margin is not None:
             section = section.boxed(a.margin)
@@ -81,9 +90,13 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         options = {"fine": a.fine} if a.fine else {}
         if a.command == "compare":
-            if a.px is None:
+            if a.file.suffix.lower() != ".svg":  # a bitmap's own pixels, and finer ones
+                sizes = [(a.px or 1.0) / n for n in (1, 2, 3)]
+            elif a.px is None:
                 raise ValueError("compare needs --px, the smallest pixel for atlc")
-            c = compare_atlc(section, a.px, solve_options=options)
+            else:
+                sizes = a.px
+            c = compare_atlc(section, sizes, solve_options=options)
             print(json.dumps(c.as_dict(), indent=1) if a.json else c)
             return 0
         out = section.solve(**options).as_dict()

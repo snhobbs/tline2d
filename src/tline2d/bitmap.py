@@ -44,6 +44,19 @@ def load_bmp(file: str | Path, px_mm: float = 1.0, materials: Mapping[str | int,
     return Section(shapes, boundary="mirror", bounds=(0.0, 0.0, packed.shape[1] * px_mm, packed.shape[0] * px_mm))
 
 
+def resize_bmp(file: str | Path, to: str | Path, factor: int) -> tuple[int, int]:
+    """Write a bitmap with every pixel as `factor` x `factor` of them, and return its new width and height.
+
+    The drawing and its colours, known or not, stay exactly the same: only atlc's error from the size of its pixels shrinks. A slope
+    or a curve keeps the steps it was drawn with; for finer steps write it anew from an SVG."""
+    if factor != int(factor) or factor < 1:
+        raise ValueError(f"cannot make {factor} pixels out of one: give a whole number, 1 or more")
+    image = Image.open(file).convert("RGB")
+    larger = image.resize((image.width * int(factor), image.height * int(factor)), Image.Resampling.NEAREST)
+    larger.save(to, format="BMP")
+    return larger.size
+
+
 def _pieces(mask: np.ndarray) -> int:
     return int(ndimage.label(mask, _NEIGHBOURS)[1])
 

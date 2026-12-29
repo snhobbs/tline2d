@@ -5,7 +5,9 @@ For people and coding agents. Background and accuracy are in [README.md](README.
 ## Command line
 
     tline2d solve FILE.svg|.bmp [--json] [--plot out.png]    z0, eps_eff, C, L
-    tline2d compare FILE --px MM [--margin MM] [--json]      the same by the real atlc, at 4, 2 and 1 times MM
+    tline2d compare FILE.svg --px MM [--margin MM] [--json]  the same by the real atlc, at 4, 2 and 1 times MM
+    tline2d compare FILE.bmp                                 at the bitmap's own pixels, a half and a third of them
+    tline2d resize IN.bmp OUT.bmp N                          every pixel becomes N x N, colours untouched
     tline2d convert IN OUT [--px MM] [--margin MM]           svg <-> bmp; prints the -d options atlc needs
 
 | Option | For |
@@ -51,6 +53,7 @@ definitions = save_bmp(section.boxed(1.0), "line.bmp", px_mm=0.0175)    # ["4fa3
 - `z0` is for one signal; `z_diff`, `z_common`, `z_odd`, `z_even` are for two, and take the pair as symmetric. For more, use `c_f_per_m` and `l_h_per_m`.
 - `boundary="open"` is the default. `"ground"` and `"mirror"` act at `bounds`, or at the drawing's edge without them.
 - `error` is a fraction, from halving the grid once. If it is too large, give a smaller `fine` and a larger `max_nodes`.
+- `resize_bmp` gives atlc more pixels for the same drawing. Slopes and curves keep their steps; for finer ones write from an SVG with a smaller `px_mm`.
 - Trust atlc only when ground encloses the drawing, and only its trend over pixel sizes. `compare_atlc` sees to both.
 - Mistakes in a drawing (touching nets, unknown colours, unfilled outlines, layers thinner than a pixel) raise `ValueError`.
 
@@ -63,7 +66,7 @@ Everything goes through `Section`; files are only ways in and out of it.
 | `section.py` | `Shape`, `Section`, `rect` `circle` `polygon` `path`; outlines keep their arcs, `region` is the flattened area |
 | `solver.py` | `solve`, `Result`: graded grid, finite differences, capacitance from the field's energy |
 | `colours.py` | what fill colours mean (atlc's table), and colours for other materials |
-| `svg.py`, `bitmap.py` | `load_svg` `save_svg`, `load_bmp` `save_bmp` |
+| `svg.py`, `bitmap.py` | `load_svg` `save_svg`, `load_bmp` `save_bmp` `resize_bmp` |
 | `atlc.py` | `run_atlc`, `compare_atlc`: the real program, for comparison |
 | `cli.py` | the command line |
 

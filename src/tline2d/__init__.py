@@ -10,7 +10,7 @@ to both. `compare_atlc` runs the real atlc on the same drawing.
 SPDX-License-Identifier: GPL-2.0-or-later. The colour table is that of atlc, (C) 2002 Dr. David Kirkby; see README.md."""
 
 from .atlc import AtlcComparison, AtlcRun, compare_atlc, find_atlc, run_atlc
-from .bitmap import load_bmp, save_bmp
+from .bitmap import load_bmp, resize_bmp, save_bmp
 from .section import GROUND, SIGNAL, SIGNAL2, Section, Shape, circle, path, polygon, rect
 from .solver import Result
 from .svg import load_svg, save_svg
@@ -32,6 +32,7 @@ __all__ = [
     "path",
     "polygon",
     "rect",
+    "resize_bmp",
     "run_atlc",
     "save_bmp",
     "save_svg",

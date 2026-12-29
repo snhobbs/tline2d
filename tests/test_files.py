@@ -9,7 +9,7 @@ import pytest
 import svgelements as se
 from PIL import Image
 
-from tline2d import Section, circle, load_bmp, load_svg, path, rect, save_bmp, save_svg
+from tline2d import Section, circle, load_bmp, load_svg, path, rect, resize_bmp, save_bmp, save_svg
 from tline2d.cli import main
 
 DATA = Path(__file__).parent / "data"
@@ -50,6 +50,20 @@ def test_atlc2_drawing():
             assert s.region.centroid.y == pytest.approx(pixels.shape[0] - rows.mean() - 0.5)
             assert s.region.centroid.x == pytest.approx(cols.mean() + 0.5)
     assert a.solve().z0 == pytest.approx(b.solve().z0, rel=1e-6)
+
+
+def test_resize(tmp_path):
+    """The same drawing with more pixels, whatever its colours mean."""
+    before = np.asarray(Image.open(DATA / "atlc2-pcb.bmp").convert("RGB"))
+    assert resize_bmp(DATA / "atlc2-pcb.bmp", tmp_path / "a.bmp", 3) == (873, 453)
+    after = np.asarray(Image.open(tmp_path / "a.bmp"))
+    np.testing.assert_array_equal(after, before.repeat(3, axis=0).repeat(3, axis=1))
+    a, b = load_bmp(DATA / "atlc2-pcb.bmp", 0.3), load_bmp(tmp_path / "a.bmp", 0.1)
+    assert [s.region.area for s in a.shapes] == pytest.approx([s.region.area for s in b.shapes])
+    assert a.extent == pytest.approx(b.extent)
+    for factor in (0, 1.5):
+        with pytest.raises(ValueError, match="whole number"):
+            resize_bmp(DATA / "atlc2-pcb.bmp", tmp_path / "b.bmp", factor)
 
 
 def test_unknown_colour(tmp_path):
@@ -147,6 +161,8 @@ def test_command_line(tmp_path, capsys):
         assert main(["solve", str(tmp_path / args[0]), *args[1:]]) == 0
         z.append(float(capsys.readouterr().out.split("z0_ohm")[1].split()[0]))
     assert z[0] == pytest.approx(z[1], rel=1e-2)
+    assert main(["resize", str(tmp_path / "a.bmp"), str(tmp_path / "b.bmp"), "2"]) == 0
+    assert "pixels" in capsys.readouterr().out
     assert main(["solve", str(tmp_path / "a.bmp")]) == 1
     assert "no material" in capsys.readouterr().err
 
