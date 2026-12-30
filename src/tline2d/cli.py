@@ -30,7 +30,8 @@ def _load(a: argparse.Namespace) -> Section:
     return load_bmp(a.file, a.px or 1.0, materials)
 
 
-def _plot(section: Section, file: Path, options: dict) -> None:
+def _plot(section: Section, file: Path, options: dict) -> list[Path]:
+    """Field strength and lines of equal voltage: one picture, or one for each mode of a pair, on the same scale."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -42,24 +43,28 @@ def _plot(section: Section, file: Path, options: dict) -> None:
     r = section.solve(**options)
     x0, y0, x1, y1 = section.extent
     pad = 0.1 * max(x1 - x0, y1 - y0) if section.boundary == "open" else 0.0
-    pair = {"odd mode, +1 V and -1 V": (1.0, -1.0), "even mode, +1 V and +1 V": (1.0, 1.0)}
-    drives = pair if len(r.nets) == 2 else {f"{net} at 1 V": tuple(float(net == n) for n in r.nets) for net in r.nets}
-    fields = {title: r.field_strength(*volts) for title, volts in drives.items()}
+    if len(r.nets) == 2:
+        drives = {"odd": ("Odd mode, +1 V and -1 V", (1.0, -1.0)), "even": ("Even mode, +1 V and +1 V", (1.0, 1.0))}
+    else:
+        drives = {net: (f"{net} at 1 V", tuple(float(net == n) for n in r.nets)) for net in r.nets}
+    fields = {name: r.field_strength(*volts) for name, (_, volts) in drives.items()}
     top = max(float(np.quantile(f, 0.999)) for f in fields.values())
-    fig, axes = plt.subplots(len(drives), 2, figsize=(14, 6 * len(drives)), squeeze=False, layout="constrained")
-    for (left, right), (title, volts) in zip(axes, drives.items()):
-        v = np.tensordot(volts, r.potential, 1).T
-        shades = left.contourf(r.x, r.y, v, levels=np.linspace(-1, 1, 41), cmap="RdBu_r")
-        strength = right.pcolormesh(r.x, r.y, np.clip(fields[title], top / FIELD_RANGE, top).T, cmap="Blues", norm=LogNorm(top / FIELD_RANGE, top))
-        for ax, what in ((left, "voltage"), (right, "field strength")):
-            ax.contour(r.x, r.y, v, levels=[k / 10 for k in range(-9, 10)], colors="#666666", linewidths=0.6, linestyles="solid")
-            for region in section.conductors.values():
-                for part in shapely.get_parts(region):
-                    ax.fill(*part.exterior.xy, color="#b87333")
-            ax.set(xlim=(x0 - pad, x1 + pad), ylim=(y0 - pad, y1 + pad), aspect="equal", xlabel="mm", ylabel="mm", title=f"{title}: {what}")
-        fig.colorbar(shades, ax=left, label="V", shrink=0.8)
-        fig.colorbar(strength, ax=right, label="V/mm", shrink=0.8)
-    fig.savefig(file, dpi=130)
+    files = []
+    for name, (title, volts) in drives.items():
+        fig, ax = plt.subplots(figsize=(9, 6), layout="constrained")
+        shown = np.clip(fields[name], top / FIELD_RANGE, top).T
+        strength = ax.pcolormesh(r.x, r.y, shown, cmap="Blues", norm=LogNorm(top / FIELD_RANGE, top))
+        lines = {"levels": [k / 10 for k in range(-9, 10)], "colors": "#666666", "linewidths": 0.6, "linestyles": "solid"}
+        ax.contour(r.x, r.y, np.tensordot(volts, r.potential, 1).T, **lines)
+        for region in section.conductors.values():
+            for part in shapely.get_parts(region):
+                ax.fill(*part.exterior.xy, color="#b87333")
+        ax.set(xlim=(x0 - pad, x1 + pad), ylim=(y0 - pad, y1 + pad), aspect="equal", xlabel="mm", ylabel="mm", title=title)
+        fig.colorbar(strength, ax=ax, label="field strength, V/mm", shrink=0.8)
+        files.append(file if len(drives) == 1 else file.with_stem(f"{file.stem}-{name}"))
+        fig.savefig(files[-1], dpi=130)
+        plt.close(fig)
+    return files
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -78,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--fine", type=float, help="cell at the conductors, mm")
             p.add_argument("--json", action="store_true")
         if name == "solve":
-            p.add_argument("--plot", type=Path, help="picture of the voltage and field strength; of a pair, in the odd and even modes")
+            p.add_argument("--plot", type=Path, help="picture of the field strength; of a pair, FILE-odd and FILE-even")
     p = sub.add_parser("resize", help="a bitmap with more pixels")
     p.add_argument("file", type=Path)
     p.add_argument("to", type=Path)
@@ -115,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
         out = section.solve(**options).as_dict()
         print(json.dumps(out, indent=1) if a.json else "\n".join(f"{k:12} {v:.5g}" if isinstance(v, float) else f"{k:12} {v}" for k, v in out.items()))
         if a.plot:
-            _plot(section, a.plot, options)
+            print(*_plot(section, a.plot, options), sep="\n", file=sys.stderr)
     except (ValueError, FileNotFoundError, RuntimeError) as e:
         print(f"tline2d: {e}", file=sys.stderr)
         return 1
