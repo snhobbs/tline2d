@@ -6,6 +6,7 @@ other net is a signal, except those whose name starts with "float", which carry 
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from functools import cached_property
 from typing import TYPE_CHECKING, Literal, TypeAlias
@@ -28,7 +29,7 @@ _SAME = 1e-6  # x the drawing's size: closer than this is touching
 
 def transformed(outline: Path, matrix: Matrix) -> Path:
     """svgelements only notes a product with a matrix; this carries it out."""
-    out = Path(outline)
+    out = deepcopy(outline)  # Path(outline) would share its points
     out *= matrix
     out.reify()
     return out

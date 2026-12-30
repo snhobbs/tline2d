@@ -177,3 +177,13 @@ def test_bitmap_of_shapes_a_rounding_error_apart(tmp_path):
     line = Section([strip, block], boundary="ground", bounds=(-2, -1, 2, 2))
     assert len(line.conductors["signal"].geoms) == 2
     save_bmp(line, tmp_path / "line.bmp", 0.035)
+
+
+def test_saving_and_moving_leave_the_drawing_alone(tmp_path):
+    section = Section([rect(3, 1, 2, 1, "signal"), circle(1, 5, 0.5, "ground")])
+    before = [s.outline.d() for s in section.shapes]
+    for name in ("a.svg", "b.svg"):
+        save_svg(section, tmp_path / name)
+    assert (tmp_path / "a.svg").read_text() == (tmp_path / "b.svg").read_text()
+    section.shapes[0].moved(1, 1)
+    assert [s.outline.d() for s in section.shapes] == before
