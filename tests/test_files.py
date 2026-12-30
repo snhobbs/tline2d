@@ -169,3 +169,11 @@ def test_command_line(tmp_path, capsys):
 
 def test_path_data_is_y_up():
     assert path("M0,0 L2,0 L2,1 L0,1 Z", 2.0).region.bounds == (0, 0, 2, 1)
+
+
+def test_bitmap_of_shapes_a_rounding_error_apart(tmp_path):
+    """0.035 + 0.5 / 2 - 0.5 / 2 is not 0.035: a block drawn on a strip is still one conductor with it."""
+    strip, block = rect(0, 0.0175, 0.6, 0.035, "signal"), rect(0, 0.035 + 0.25 + 1e-15, 0.5, 0.5, "signal")
+    line = Section([strip, block], boundary="ground", bounds=(-2, -1, 2, 2))
+    assert len(line.conductors["signal"].geoms) == 2
+    save_bmp(line, tmp_path / "line.bmp", 0.035)

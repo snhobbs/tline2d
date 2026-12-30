@@ -73,7 +73,7 @@ def _pixels(section: Section, px_mm: float) -> tuple[np.ndarray, list[Material]]
         shapely.prepare(region)
         codes[shapely.contains_xy(region, x, y)] = len(order)
         order.append(net)
-        drawn, wanted = _pieces(codes == len(order) - 1), len(shapely.get_parts(region.intersection(view)))
+        drawn, wanted = _pieces(codes == len(order) - 1), len(shapely.get_parts(region.intersection(view).buffer(section.tolerance)))
         if drawn != wanted:
             raise ValueError(f"net {net!r} has {wanted} pieces but {drawn} in pixels of {px_mm:g} mm, which are too large")
     covered = shapely.union_all(list(metal.values()))
