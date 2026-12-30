@@ -20,6 +20,8 @@ from .bitmap import load_bmp, resize_bmp, save_bmp
 from .section import Section
 from .svg import _material, load_svg, save_svg
 
+FIELD_RANGE = 100.0  # strongest to weakest field in a picture
+
 
 def _load(a: argparse.Namespace) -> Section:
     materials = {c: _material(m) for c, m in (d.split("=", 1) for d in a.material)}
@@ -33,19 +35,30 @@ def _plot(section: Section, file: Path, options: dict) -> None:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import numpy as np
     import shapely
+    from matplotlib.colors import LogNorm
 
     r = section.solve(**options)
     x0, y0, x1, y1 = section.extent
     pad = 0.1 * max(x1 - x0, y1 - y0) if section.boundary == "open" else 0.0
-    fig, axes = plt.subplots(1, len(r.nets), figsize=(7 * len(r.nets), 6), squeeze=False, layout="constrained")
-    for ax, net, v in zip(axes[0], r.nets, r.potential):
-        ax.contourf(r.x, r.y, v.T, levels=20, cmap="Blues", vmin=0, vmax=1)
-        ax.contour(r.x, r.y, v.T, levels=[k / 10 for k in range(1, 10)], colors="#666666", linewidths=0.6)
-        for region in section.conductors.values():
-            for part in shapely.get_parts(region):
-                ax.fill(*part.exterior.xy, color="#b87333")
-        ax.set(xlim=(x0 - pad, x1 + pad), ylim=(y0 - pad, y1 + pad), aspect="equal", xlabel="mm", ylabel="mm", title=f"{net} at 1 V")
+    pair = {"odd mode, +1 V and -1 V": (1.0, -1.0), "even mode, +1 V and +1 V": (1.0, 1.0)}
+    drives = pair if len(r.nets) == 2 else {f"{net} at 1 V": tuple(float(net == n) for n in r.nets) for net in r.nets}
+    fields = {title: r.field_strength(*volts) for title, volts in drives.items()}
+    top = max(float(np.quantile(f, 0.999)) for f in fields.values())
+    fig, axes = plt.subplots(len(drives), 2, figsize=(14, 6 * len(drives)), squeeze=False, layout="constrained")
+    for (left, right), (title, volts) in zip(axes, drives.items()):
+        v = np.tensordot(volts, r.potential, 1).T
+        shades = left.contourf(r.x, r.y, v, levels=np.linspace(-1, 1, 41), cmap="RdBu_r")
+        strength = right.pcolormesh(r.x, r.y, np.clip(fields[title], top / FIELD_RANGE, top).T, cmap="Blues", norm=LogNorm(top / FIELD_RANGE, top))
+        for ax, what in ((left, "voltage"), (right, "field strength")):
+            ax.contour(r.x, r.y, v, levels=[k / 10 for k in range(-9, 10)], colors="#666666", linewidths=0.6, linestyles="solid")
+            for region in section.conductors.values():
+                for part in shapely.get_parts(region):
+                    ax.fill(*part.exterior.xy, color="#b87333")
+            ax.set(xlim=(x0 - pad, x1 + pad), ylim=(y0 - pad, y1 + pad), aspect="equal", xlabel="mm", ylabel="mm", title=f"{title}: {what}")
+        fig.colorbar(shades, ax=left, label="V", shrink=0.8)
+        fig.colorbar(strength, ax=right, label="V/mm", shrink=0.8)
     fig.savefig(file, dpi=130)
 
 
@@ -65,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--fine", type=float, help="cell at the conductors, mm")
             p.add_argument("--json", action="store_true")
         if name == "solve":
-            p.add_argument("--plot", type=Path, help="picture of the potential")
+            p.add_argument("--plot", type=Path, help="picture of the voltage and field strength; of a pair, in the odd and even modes")
     p = sub.add_parser("resize", help="a bitmap with more pixels")
     p.add_argument("file", type=Path)
     p.add_argument("to", type=Path)

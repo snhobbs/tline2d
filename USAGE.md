@@ -4,7 +4,7 @@ For people and coding agents. Background and accuracy are in [README.md](README.
 
 ## Command line
 
-    tline2d solve FILE.svg|.bmp [--json] [--plot out.png]    z0, eps_eff, C, L
+    tline2d solve FILE.svg|.bmp [--json] [--plot out.png]    z0, eps_eff, C, L; of a pair, odd and even
     tline2d compare FILE.svg --px MM [--margin MM] [--json]  the same by the real atlc, at 4, 2 and 1 times MM
     tline2d compare FILE.bmp                                 at the bitmap's own pixels, a half and a third of them
     tline2d resize IN.bmp OUT.bmp N                          every pixel becomes N x N, colours untouched
@@ -51,6 +51,7 @@ definitions = save_bmp(section.boxed(1.0), "line.bmp", px_mm=0.0175)    # ["4fa3
 - A material that is a number is an insulator, one that is a string is a conductor. `ground` is the reference; `float...` carries no
   charge; every other name is a signal. Exactly two signals and no ground: the second is the return.
 - `z0` is for one signal; `z_diff`, `z_common`, `z_odd`, `z_even` are for two, and take the pair as symmetric. For more, use `c_f_per_m` and `l_h_per_m`.
+- `r.field_strength(1, -1)` is the odd mode's field in each cell, V/mm, and `(1, 1)` the even mode's: one voltage per signal. `--plot` draws both.
 - `boundary="open"` is the default. `"ground"` and `"mirror"` act at `bounds`, or at the drawing's edge without them.
 - `error` is a fraction, from halving the grid once. If it is too large, give a smaller `fine` and a larger `max_nodes`.
 - `resize_bmp` gives atlc more pixels for the same drawing. Slopes and curves keep their steps; for finer ones write from an SVG with a smaller `px_mm`.

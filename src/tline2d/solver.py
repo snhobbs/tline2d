@@ -86,6 +86,14 @@ class Result:
     def z_common(self) -> float:
         return self.z_even / 2.0
 
+    def field_strength(self, *volts: float) -> FloatArray:
+        """V/mm in each cell, (x, y), with these voltages on the signals: (1, -1) is the odd mode and (1, 1) the even one."""
+        if len(volts) != len(self.nets):
+            raise ValueError(f"{len(volts)} voltages for {len(self.nets)} signals {self.nets}")
+        v = np.tensordot(volts, self.potential, 1)
+        ex, ey = np.diff(v, axis=0) / np.diff(self.x)[:, None], np.diff(v, axis=1) / np.diff(self.y)[None, :]
+        return np.hypot((ex[:, 1:] + ex[:, :-1]) / 2, (ey[1:, :] + ey[:-1, :]) / 2)
+
     def as_dict(self) -> dict:
         out: dict = {"nets": list(self.nets), "error": self.error}
         if len(self.nets) == 1:

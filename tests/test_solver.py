@@ -125,3 +125,17 @@ def test_hole():
 def test_mistakes(shapes, message):
     with pytest.raises(ValueError, match=message):
         Section(shapes).solve()
+
+
+def test_field_strength_of_a_pair():
+    """Between two round wires, from the exact field of their line charges; none there in the even mode."""
+    pitch, radius = 6.35, 1.5
+    pair = Section([circle(-pitch / 2, 0, radius, "signal"), circle(pitch / 2, 0, radius, "signal2")]).boxed(80)
+    r = pair.solve()
+    i, j = np.searchsorted(r.x, 0.0), np.searchsorted(r.y, 0.0)
+    at = math.sqrt((pitch / 2) ** 2 - radius**2)  # of the line charges
+    odd = 2.0 / (at * math.acosh(pitch / 2 / radius))  # 2 V between the wires
+    assert r.field_strength(1, -1)[i, j] == pytest.approx(odd, rel=0.02)
+    assert r.field_strength(1, 1)[i, j] < 0.05 * odd
+    with pytest.raises(ValueError, match="voltages"):
+        r.field_strength(1)
